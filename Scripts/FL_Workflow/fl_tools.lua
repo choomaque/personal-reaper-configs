@@ -5,6 +5,8 @@ local M = {}
 
 local EXT_SECTION = "FL_Workflow"
 local EXT_TOOL_KEY = "active_tool"
+local EXT_CLIP_KEY = "last_clip_guid"
+local EXT_CHUNK_KEY = "last_clip_chunk"
 local RES_PATH = reaper.GetResourcePath()
 local SCRIPT_DIR = RES_PATH .. "/Scripts/FL_Workflow"
 
@@ -122,7 +124,9 @@ function M.apply_static_baseline()
     { "MM_CTX_ITEM", 4, "Move item ignoring snap" },
     { "MM_CTX_ITEM", 5, "Copy item ignoring snap" },
     { "MM_CTX_ITEMEDGE", 0, "Move edge" },
+    { "MM_CTX_ITEMEDGE", 1, "Stretch item" },
     { "MM_CTX_ITEMEDGE", 4, "Move edge ignoring snap" },
+    { "MM_CTX_ITEMEDGE", 5, "Stretch item ignoring snap" },
     { "MM_CTX_ARRANGE_MMOUSE", 0, "Hand scroll" },
     { "MM_CTX_ARRANGE_RMOUSE", 0, "Marquee select items" },
   }
@@ -187,7 +191,7 @@ local function build_tool_modifiers(tool)
       { "MM_CTX_ITEM_CLK", 0, "Split item" },
       { "MM_CTX_ITEM_CLK", 4, "Split item ignoring snap" },
       { "MM_CTX_ITEM", 0, "0" }, -- Guard against accidental drags when slicing
-      { "MM_CTX_ITEM", 4, "Move item ignoring snap" },
+      { "MM_CTX_ITEM", 4, "0" },
     }
   elseif tool == "delete" then
     return {
@@ -256,8 +260,8 @@ local function build_tool_modifiers(tool)
       { "MM_CTX_TRACK", 0, "Marquee select items" },
       { "MM_CTX_TRACK", 4, "Marquee select items" },
       { "MM_CTX_ITEM_CLK", 0, "Select item" },
-      { "MM_CTX_ITEM", 0, "Move item" },
-      { "MM_CTX_ITEM", 4, "Move item ignoring snap" },
+      { "MM_CTX_ITEM", 0, "Marquee select items" },
+      { "MM_CTX_ITEM", 4, "Marquee select items" },
     }
   end
   return {}
@@ -278,6 +282,49 @@ function M.sync_toggles(active_tool)
   end
 end
 
+function M.clone_chunk_independent(chunk)
+  -- Regenerate item, take, source, and pooled-MIDI GUIDs so copies never share pools.
+  if not chunk or chunk == "" then return "" end
+  local wrapped = "\n" .. chunk
+  wrapped = wrapped:gsub("([\r\n%s])(I?GUID%s+)%b{}", function(ws, key)
+    return ws .. key .. reaper.genGuid("")
+  end)
+  wrapped = wrapped:gsub("([\r\n%s])(POOLEDEVTS%s+)%b{}", function(ws, key)
+    return ws .. key .. reaper.genGuid("")
+  end)
+  return wrapped:sub(2)
+end
+
+function M.sanitize_chunk_for_cache(chunk)
+  if not chunk or chunk == "" then return "" end
+  local wrapped = "\n" .. chunk
+  wrapped = wrapped:gsub("(\nSEL%s+)%d+", "%10")
+  wrapped = wrapped:gsub("(\nLOOP%s+)%d+", "%10")
+  return M.clone_chunk_independent(wrapped:sub(2))
+end
+
+function M.remember_item(item)
+  if not item then return false end
+  local ok, guid = reaper.GetSetMediaItemInfo_String(item, "GUID", "", false)
+  if ok and guid ~= "" then
+    reaper.SetExtState(EXT_SECTION, EXT_CLIP_KEY, guid, false)
+  end
+  local ok_chunk, chunk = reaper.GetItemStateChunk(item, "", false)
+  if ok_chunk and chunk and chunk ~= "" then
+    reaper.SetExtState(EXT_SECTION, EXT_CHUNK_KEY, M.sanitize_chunk_for_cache(chunk), false)
+    return true
+  end
+  return false
+end
+
+function M.cache_active_clip()
+  local sel = reaper.GetSelectedMediaItem(0, 0)
+  if sel then
+    return M.remember_item(sel)
+  end
+  return false
+end
+
 function M.get_active_tool()
   return normalize_tool(reaper.GetExtState(EXT_SECTION, EXT_TOOL_KEY))
 end
@@ -289,7 +336,41 @@ function M.set_tool(tool_name)
     reaper.SetMouseModifier(entry[1], entry[2], entry[3])
   end
   reaper.SetExtState(EXT_SECTION, EXT_TOOL_KEY, tool, false)
+  M.cache_active_clip()
   M.sync_toggles(tool)
+  return tool
+end
+
+function M.start_clip_cache_watcher()
+  if not reaper.defer or _G._FL_WORKFLOW_WATCHER_RUNNING then return end
+  _G._FL_WORKFLOW_WATCHER_RUNNING = true
+  local last_state_cnt = -1
+  local last_sel_guid = ""
+  local function tick()
+    local cnt = reaper.GetProjectStateChangeCount(0)
+    if cnt ~= last_state_cnt then
+      last_state_cnt = cnt
+      local sel = reaper.GetSelectedMediaItem(0, 0)
+      if sel then
+        local ok, guid = reaper.GetSetMediaItemInfo_String(sel, "GUID", "", false)
+        if ok and guid ~= "" and guid ~= last_sel_guid then
+          last_sel_guid = guid
+          M.remember_item(sel)
+        end
+      end
+    end
+    reaper.defer(tick)
+  end
+  reaper.defer(tick)
+end
+
+function M.init_startup()
+  M.register_all_scripts()
+  reaper.Main_OnCommand(41119, 0) -- Options: Disable auto-crossfades
+  reaper.Main_OnCommand(41121, 0) -- Options: Disable trim content behind media items when editing
+  reaper.Main_OnCommand(40928, 0) -- Options: Disable crossfade on split
+  local tool = M.set_tool("draw")
+  M.start_clip_cache_watcher()
   return tool
 end
 

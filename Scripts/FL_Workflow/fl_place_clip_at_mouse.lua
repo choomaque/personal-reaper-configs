@@ -3,6 +3,9 @@
 
 local EXT_SECTION = "FL_Workflow"
 local EXT_CLIP_KEY = "last_clip_guid"
+local EXT_CHUNK_KEY = "last_clip_chunk"
+
+local fl = dofile(reaper.GetResourcePath() .. "/Scripts/FL_Workflow/fl_tools.lua")
 
 local function find_item_by_guid(guid)
   if not guid or guid == "" then return nil end
@@ -17,26 +20,6 @@ local function find_item_by_guid(guid)
   return nil
 end
 
-local function remember_item_guid(item)
-  if not item then return end
-  local ok, guid = reaper.GetSetMediaItemInfo_String(item, "GUID", "", false)
-  if ok and guid ~= "" then
-    reaper.SetExtState(EXT_SECTION, EXT_CLIP_KEY, guid, false)
-  end
-end
-
-local function clone_chunk_independent(chunk)
-  -- Regenerate item, take, source, and pooled-MIDI GUIDs so copies never share pools.
-  local wrapped = "\n" .. chunk
-  wrapped = wrapped:gsub("([\r\n%s])(I?GUID%s+)%b{}", function(ws, key)
-    return ws .. key .. reaper.genGuid("")
-  end)
-  wrapped = wrapped:gsub("([\r\n%s])(POOLEDEVTS%s+)%b{}", function(ws, key)
-    return ws .. key .. reaper.genGuid("")
-  end)
-  return wrapped:sub(2)
-end
-
 local function get_mouse_timeline_pos()
   local saved_cur = reaper.GetCursorPosition()
   reaper.Main_OnCommand(40514, 0) -- View: Move edit cursor to mouse cursor (no snapping)
@@ -48,6 +31,17 @@ local function get_mouse_timeline_pos()
   return raw_pos
 end
 
+local function place_from_chunk(tr, pos, chunk)
+  if not tr or not chunk or chunk == "" then return nil end
+  local new_item = reaper.AddMediaItemToTrack(tr)
+  if not new_item then return nil end
+  reaper.SetItemStateChunk(new_item, fl.clone_chunk_independent(chunk), false)
+  reaper.SetMediaItemInfo_Value(new_item, "D_POSITION", pos)
+  reaper.SetMediaItemInfo_Value(new_item, "B_LOOPSRC", 0)
+  reaper.UpdateItemInProject(new_item)
+  return new_item
+end
+
 local function place_at(tr, pos)
   if not tr then return nil end
   local src = reaper.GetSelectedMediaItem(0, 0)
@@ -55,20 +49,23 @@ local function place_at(tr, pos)
     src = find_item_by_guid(reaper.GetExtState(EXT_SECTION, EXT_CLIP_KEY))
   end
 
-  reaper.Undo_BeginBlock2(0)
-  local new_item = nil
+  local cached_chunk = ""
   if src then
-    remember_item_guid(src)
     local ok, chunk = reaper.GetItemStateChunk(src, "", false)
     if ok and chunk and chunk ~= "" then
-      new_item = reaper.AddMediaItemToTrack(tr)
-      if new_item then
-        reaper.SetItemStateChunk(new_item, clone_chunk_independent(chunk), false)
-        reaper.SetMediaItemInfo_Value(new_item, "D_POSITION", pos)
-        reaper.SetMediaItemInfo_Value(new_item, "B_LOOPSRC", 0)
-        reaper.UpdateItemInProject(new_item)
-      end
+      cached_chunk = chunk
     end
+  else
+    cached_chunk = reaper.GetExtState(EXT_SECTION, EXT_CHUNK_KEY)
+  end
+
+  reaper.Undo_BeginBlock2(0)
+  local new_item = nil
+  if cached_chunk ~= "" then
+    if src then
+      fl.remember_item(src)
+    end
+    new_item = place_from_chunk(tr, pos, cached_chunk)
   else
     -- Default to a 4-quarter-note (1 bar in 4/4) MIDI item when no clip is remembered yet.
     local start_qn = reaper.TimeMap2_timeToQN(0, pos)
@@ -83,7 +80,7 @@ local function place_at(tr, pos)
   if new_item then
     reaper.SelectAllMediaItems(0, false)
     reaper.SetMediaItemSelected(new_item, true)
-    remember_item_guid(new_item)
+    fl.remember_item(new_item)
   end
 
   reaper.UpdateArrange()
@@ -103,7 +100,10 @@ end
 if _G.FL_WORKFLOW_TEST_EXPORT then
   return {
     place_at = place_at,
-    clone_chunk_independent = clone_chunk_independent,
+    remember_item = fl.remember_item,
+    cache_selected_item = fl.cache_active_clip,
+    sanitize_chunk_for_cache = fl.sanitize_chunk_for_cache,
+    clone_chunk_independent = fl.clone_chunk_independent,
   }
 end
 

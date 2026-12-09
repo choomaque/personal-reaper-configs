@@ -4,6 +4,5 @@ local f = io.open(path, "r")
 if f then
   f:close()
   local fl = dofile(path)
-  fl.register_all_scripts()
-  fl.set_tool("draw")
+  fl.init_startup()
 end

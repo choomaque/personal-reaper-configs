@@ -1,41 +1,61 @@
 # FL Studio Muscle-Memory Layer for REAPER 7.86 (Linux / Wayland)
 
-Pure native INI/keymap configuration + stock Lua ReaScripts (`UserPlugins/` remains empty for zero Wayland mouse-hook fragility).
+Native INI/keymap configuration + stock Lua ReaScripts (`Scripts/FL_Workflow/`) + a minimal locally compiled SWELL Arrange extension (`Extensions/fl_playlist/` -> `UserPlugins/reaper_fl_playlist.so`) with zero raw `libX11` calls or global OS grabs for full KDE Wayland/XWayland stability.
 
 ## Installed Files
 
-- `reaper.ini`: Non-looping new items (`loopnewitems=0`), remember last note length (`uselastlen=1`), auto-extend parent MIDI items (`midivu=16384`), single project-wide MIDI editor window, visible-grid snap, note preview, and on-note velocity handles.
-- `reaper-mouse.ini`: FL-aligned drag, snap-bypass, marquee, hand-pan, and right-drag baselines.
-- `reaper-kb.ini`: Registered `FL_Workflow` Lua actions and key/mousewheel bindings across Main (`0`) and MIDI Editor (`32060`).
-- `Scripts/__startup.lua`: Initializes REAPER to `Draw (P)` mode on launch.
+- `reaper.ini`: Non-looping new items (`loopnewitems=0`), disabled top-corner fade handles (`itemfadehandle_maxwidth=0`, `itemfade_minwidth=100000`, `itemfade_minheight=100000`, `itemfadecurve_minwidth=100000`, `itemfadecurve_minheight=100000`), zero default split/item fades (`deffadelen=0`, `defsplitxfadelen=0`, `splitautoxfade=0`), auto-crossfade & trim-behind disabled on startup, remember last note length (`uselastlen=1`), auto-extend parent MIDI items (`midivu=16384`), single project-wide MIDI editor window, and untouched `[.swell]` Wayland settings.
+- `reaper-mouse.ini`: FL-aligned drag, snap-bypass, edge resize/stretch, marquee, hand-pan, and right-drag baselines.
+- `reaper-kb.ini`: Registered `FL_Workflow` Lua actions and key/mousewheel bindings across Main (`0`) and MIDI Editor (`32060`). Note: `Y` remains unbound.
+- `Scripts/__startup.lua`: Initializes REAPER to `Draw (P)` mode on launch, disables auto-crossfade/trim-behind/split-crossfade, and runs the clip-cache watcher.
 - `Scripts/FL_Workflow/`:
-  - `fl_tools.lua` (shared `SetMouseModifier` coordinator)
+  - `fl_tools.lua` (shared `SetMouseModifier` coordinator and clip chunk cache)
   - `fl_tool_draw.lua`, `fl_tool_paint.lua`, `fl_tool_slice.lua`, `fl_tool_delete.lua`, `fl_tool_mute.lua`, `fl_tool_slip.lua`, `fl_tool_zoom.lua`, `fl_tool_select.lua`
   - `fl_place_clip_at_mouse.lua`, `fl_delete_item_at_mouse.lua`, `fl_toggle_mute_item_at_mouse.lua`
+  - `tests/test_fl_playlist_lua.lua` (headless LuaJIT clip-cache unit tests)
+- `Extensions/fl_playlist/` -> `UserPlugins/reaper_fl_playlist.so`:
+  - `reaper_fl_sdk.h`, `fl_playlist_engine.h`, `reaper_fl_playlist.cpp`, `Makefile`
+  - `tests/test_fl_playlist.cpp` (C++ unit tests), `tests/reaper_integration_probe.cpp`
+
+## Building & Testing the Arrange Extension
+
+```bash
+make -C /home/choomaque/.config/REAPER/Extensions/fl_playlist clean all test
+luajit /home/choomaque/.config/REAPER/Scripts/FL_Workflow/tests/test_fl_playlist_lua.lua
+```
 
 ## Tool Shortcuts (Main `0` & MIDI Editor `32060`)
 
 | Key | Tool | Piano Roll (L-Click / L-Drag) | Arrange View (L-Click / L-Drag) |
 |---|---|---|---|
-| `P` | Draw | Insert note / Insert + move | Stamp independent clip copy (or new MIDI) / Draw clip |
-| `B` | Paint | Insert note / Paint notes | Stamp independent clip copy / Draw clip |
-| `C` | Slice | Split note at mouse / Marquee | Split item at cursor (`Alt` ignores snap) / Marquee |
-| `D` | Delete | Erase note / Erase notes (drag) | Delete item under mouse / Marquee |
-| `T` | Mute | Toggle note mute / Marquee | Toggle item mute under mouse / Marquee |
-| `S` | Slip | Draw note (standard move) | Marquee / Move item contents (`Alt` ignores snap) |
-| `Z` | Zoom | Deselect / Marquee | No-op click / Marquee zoom |
-| `E` | Select | Deselect / Marquee | Deselect / Move item |
+| `P` | Draw | Insert note / Insert + move | Empty: stamp intact independent clip & move smoothly across tracks/grid; Clip body: move (`Shift`=copy, `Alt`=no snap); Clip edge: resize |
+| `B` | Paint | Insert note / Paint notes | Empty: stamp clip & drag to tile consecutive grid-aligned copies; Clip body/edge: move/resize |
+| `C` | Slice | Split note at mouse / Marquee | Click clip: split at cursor (`Alt`=no snap); Drag across tracks/clips: cut-line preview (`Shift`=vertical, `Alt`=no snap), splits all intersected clips on release |
+| `D` | Delete | Erase note / Erase notes (drag) | Click or left-drag sweep across clips: erase all touched clips in one undo step |
+| `T` | Mute | Toggle note mute / Marquee | Click or left-drag sweep across clips: toggle first clip & apply same mute/unmute state across all touched clips |
+| `S` | Slip | Draw note (standard move) | Clip body: `Move item contents` (`Alt` ignores snap); Edge: resize |
+| `Z` | Zoom | Deselect / Marquee | Drag anywhere (even starting over clips): `Marquee zoom` |
+| `E` | Select | Deselect / Marquee | Drag anywhere (even starting over clips): `Marquee select items` |
 
-## Shared Mouse & Wheel Controls
+Note: `Y` is intentionally left unbound (no playback/scrub override).
 
-- `Shift + Left-drag`: Independent (non-pooled) copy (`Shift+Alt` = copy ignoring snap)
-- `Alt + Left-drag`: Move / draw / resize ignoring snap
-- `Ctrl + Left-drag`: Marquee select (`Ctrl+Shift` = add to marquee)
-- `Middle-drag`: 2D Hand Pan
-- `Ctrl+Alt + Left-click` (Arrange item): Instant delete clip without switching to `D`
-- `Piano Roll Right-click / Right-drag`: `Delete notes/CC immediately (suppress right-click context menu)` (`Alt + Right-drag` = Hand scroll; use the MIDI Editor menu bar, toolbar, or ruler right-click for context options)
-- `Arrange Right-drag`: `Marquee select items` (press `Delete` to remove selected clips)
-- `Mousewheel`: Vertical scroll (`Shift+Wheel` = Horizontal scroll, `Ctrl+Wheel` = Horizontal zoom, `Alt+Wheel` = Vertical zoom, `Shift+Alt+Wheel` in MIDI Editor = Adjust selected note velocity)
+## Consistent Right-Mouse-Button & Edge Resize Controls
+
+- **Arrange View Single RMB (`< 4px` motion, all tools)**: Replays stationary right-click to REAPER, opening the standard media item context menu (on a clip) or track/arrange context menu (on empty space).
+- **Arrange View Right-Click-Drag (`>= 4px` motion, all tools)**: Suppresses context menus and marquee boxes and continuously sweep-erases every touched clip along the drag path in a single undoable step (empty drags create zero undo entries).
+- **Modified RMB (`Ctrl`/`Shift`/`Alt` + RMB)**: Passes through directly to REAPER.
+- **Clip Extending & Contracting (`MM_CTX_ITEMEDGE`)**:
+  - `Left-drag` clip edge (full vertical height, including top corners): `Move edge` (snapped)
+  - `Alt + Left-drag` clip edge: `Move edge ignoring snap`
+  - `Shift + Left-drag` clip edge: `Stretch item` (`Shift+Alt` = `Stretch item ignoring snap`)
+- **Shared Modifiers & Wheel**:
+  - `Shift + Left-drag` (clip/note body): Independent (non-pooled) copy (`Shift+Alt` = copy ignoring snap)
+  - `Alt + Left-drag`: Move / draw / resize ignoring snap
+  - `Ctrl + Left-drag`: Marquee select (`Ctrl+Shift` = add to marquee)
+  - `Middle-drag`: 2D Hand Pan
+  - `Ctrl+Alt + Left-click` (Arrange item): Instant delete clip without switching tools
+  - `Piano Roll Right-click / Right-drag`: `Delete notes/CC immediately (suppress right-click context menu)` (`Alt + Right-drag` = Hand scroll)
+  - `Mousewheel`: Vertical scroll (`Shift+Wheel` = Horizontal scroll, `Ctrl+Wheel` = Horizontal zoom, `Alt+Wheel` = Vertical zoom, `Shift+Alt+Wheel` in MIDI Editor = Adjust selected note velocity)
 
 ## Keyboard Editing Shortcuts & Relocated REAPER Defaults
 
@@ -59,11 +79,17 @@ Pure native INI/keymap configuration + stock Lua ReaScripts (`UserPlugins/` rema
 
 ## Rollback
 
-Restore the untouched baseline from `Backups/baseline-fresh/`:
+Disable only the Arrange C++ extension:
+
+```bash
+rm -f /home/choomaque/.config/REAPER/UserPlugins/reaper_fl_playlist.so
+```
+
+Or restore the untouched baseline from `Backups/baseline-fresh/`:
 
 ```bash
 cp -p /home/choomaque/.config/REAPER/Backups/baseline-fresh/reaper.ini /home/choomaque/.config/REAPER/reaper.ini
 cp -p /home/choomaque/.config/REAPER/Backups/baseline-fresh/reaper-mouse.ini /home/choomaque/.config/REAPER/reaper-mouse.ini
-rm -f /home/choomaque/.config/REAPER/reaper-kb.ini /home/choomaque/.config/REAPER/Scripts/__startup.lua
-rm -rf /home/choomaque/.config/REAPER/Scripts/FL_Workflow
+rm -f /home/choomaque/.config/REAPER/reaper-kb.ini /home/choomaque/.config/REAPER/Scripts/__startup.lua /home/choomaque/.config/REAPER/UserPlugins/reaper_fl_playlist.so
+rm -rf /home/choomaque/.config/REAPER/Scripts/FL_Workflow /home/choomaque/.config/REAPER/Extensions/fl_playlist
 ```
