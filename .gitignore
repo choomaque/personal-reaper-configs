@@ -1,0 +1,39 @@
+# --- Sensitive / License ---
+reaper-reginfo*.ini
+
+# --- Dependencies ---
+node_modules/
+
+# --- Machine-specific & volatile REAPER state ---
+# (These change constantly when you open/close REAPER or scan plugins)
+reaper-wndpos.ini
+reaper-recentfx.ini
+reaper-install-rev.txt
+reaper-midihw-linux.ini
+reaper-vstplugins*.ini
+reaper-jsfx.ini
+reaper-clap-*.ini
+reaper-lv2-*.ini
+reaper-fxtags.ini
+
+# --- Backups & temporary project files ---
+Backups/
+*.rpp-bak
+*.ini-bak
+*.reapeaks
+*.undo
+
+# --- Compiled binaries (optional, e.g. SWS / ReaPack .so files) ---
+UserPlugins/*.so
+UserPlugins/*.dll
+UserPlugins/*.dylib
+
+# --- Optional: Large stock REAPER assets (~88 MB combined) ---
+# Uncomment these if you only want to track your custom scripts/configs:
+# ColorThemes/
+# Data/
+
+# --- Editor / OS ---
+*.swp
+*~
+.DS_Store
