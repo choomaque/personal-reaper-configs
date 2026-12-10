@@ -1,0 +1,132 @@
+; libSwell-user.colortheme — Dark charcoal + paRt teal native chrome override for REAPER on Linux
+; Matches ColorThemes/paRt - Dark.ReaperThemeZip; preserves /opt/REAPER/libSwell.colortheme metrics.
+
+default_font_face Liberation Sans
+default_font_size 13
+menubar_height 17
+menubar_font_size 12
+menubar_spacing_width 8
+menubar_margin_width 6
+scrollbar_width 14
+smscrollbar_width 16
+scrollbar_min_thumb_height 4
+combo_height 20
+
+; Base 3D / dialog surfaces (_3dface red <= 127 triggers REAPER Linux dark mode)
+_3dface #2D2D2D
+_3dshadow #1C1C1C
+_3dhilight #3D3D3D
+_3ddkshadow #141414
+
+; Buttons
+button_bg #343434
+button_text #E6E6E6
+button_text_disabled #7D7D7D
+button_shadow #191919
+button_hilight #444444
+
+; Checkboxes / radios
+checkbox_text #E6E6E6
+checkbox_text_disabled #7D7D7D
+checkbox_fg #54B993
+checkbox_inter #888888
+checkbox_bg #1E1E1E
+
+; Scrollbars
+scrollbar #242424
+scrollbar_fg #4A4A4A
+scrollbar_bg #1E1E1E
+
+; Text inputs
+edit_cursor #54B993
+edit_bg #1E1E1E
+edit_bg_disabled #262626
+edit_text #E6E6E6
+edit_text_disabled #7D7D7D
+edit_bg_sel #2F6351
+edit_text_sel #FFFFFF
+edit_hilight #404040
+edit_shadow #181818
+
+; Tooltips
+info_bk #232A29
+info_text #E6E6E6
+
+; Context & popup menus
+menu_bg #282828
+menu_shadow #161616
+menu_hilight #3B3B3B
+menu_text #E6E6E6
+menu_text_disabled #7D7D7D
+menu_bg_sel #2F6351
+menu_text_sel #FFFFFF
+menu_scroll #383838
+menu_scroll_arrow #B8B8B8
+menu_submenu_arrow #A8A8A8
+menu_submenu_arrow_sel #FFFFFF
+
+; Top menu bar
+menubar_bg #242424
+menubar_bg_inactive #202020
+menubar_text #DCDCDC
+menubar_text_inactive #8E8E8E
+menubar_text_disabled #7D7D7D
+menubar_bg_sel #2F6351
+menubar_text_sel #FFFFFF
+
+; Trackbars / sliders & progress
+trackbar_track #1E1E1E
+trackbar_mark #555555
+trackbar_knob #B4B4B4
+progress #54B993
+
+; Labels
+label_text #E0E0E0
+label_text_disabled #7D7D7D
+
+; Combo boxes
+combo_text #E6E6E6
+combo_text_disabled #7D7D7D
+combo_bg #282828
+combo_bg2 #343434
+combo_shadow #181818
+combo_hilight #424242
+combo_arrow #C8C8C8
+combo_arrow_press #54B993
+
+; List views
+listview_bg #1E1E1E
+listview_bg_sel #2F6351
+listview_text #DEDEDE
+listview_text_sel #FFFFFF
+listview_bg_sel_inactive #383838
+listview_text_sel_inactive #DEDEDE
+listview_grid #2A2A2A
+listview_hdr_arrow #A8A8A8
+listview_shadow #181818
+listview_hilight #3A3A3A
+listview_hdr_shadow #1A1A1A
+listview_hdr_hilight #3C3C3C
+listview_hdr_bg #2A2A2A
+listview_hdr_text #DCDCDC
+
+; Tree views
+treeview_text #DEDEDE
+treeview_bg #1E1E1E
+treeview_bg_sel #2F6351
+treeview_text_sel #FFFFFF
+treeview_bg_sel_inactive #383838
+treeview_text_sel_inactive #DEDEDE
+treeview_arrow #A8A8A8
+treeview_shadow #181818
+treeview_hilight #3A3A3A
+
+; Tabs, groups & focus
+tab_shadow #1A1A1A
+tab_hilight #464646
+tab_text #E0E0E0
+focusrect #6A8E80
+group_text #C8C8C8
+group_shadow #1D1D1D
+group_hilight #3C3C3C
+focus_hilight #54B993

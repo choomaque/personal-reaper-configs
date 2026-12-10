@@ -84,10 +84,18 @@ Note: `Y` is intentionally left unbound (no playback/scrub override).
   - `ColorThemes/paRt - Dark.ReaperThemeZip` (active), `paRt - Dimmed.ReaperThemeZip`, `paRt - Light.ReaperThemeZip`
   - `Scripts/Fleeesch/themes/paRt/` (`paRt - Theme Adjuster.lua`, `paRt - Restart Theme Adjuster.lua`, `paRt - Load Bank 1..8.lua`)
   - `Data/paRt/splash/paRt_splash.png`, `paRt_splash_x2.png`
-- **No FL Config Interference**: `paRt` and ReaPack leave `reaper-mouse.ini`, FL `KEY` bindings (`Y` remains unbound), `reaper.ini` fade-handle/loop/Wayland settings, `Scripts/__startup.lua`, and `Scripts/Cockos/` intact.
+- **Linux Native Chrome (`libSwell-user.colortheme`)**: Git-tracked `libSwell` colortheme override at `/home/choomaque/.config/REAPER/libSwell-user.colortheme` matching `paRt - Dark` (`#2D2D2D` / `#242424` / `#1E1E1E` charcoal surfaces + `#2F6351` / `#54B993` teal accents) while preserving `/opt/REAPER/libSwell.colortheme`'s font and layout metrics (`Liberation Sans`, `ui_scale` compatibility) and activating REAPER 7.86's Linux dark mode (`_3dface` red channel `<= 127`).
+  - **Startup-only reload**: `libSwell-user.colortheme` is loaded once when REAPER starts (`libSwell.so` does not reload it dynamically when switching `.ReaperThemeZip` variants in `Options -> Themes`). If switching to `paRt - Light`, temporarily rename/remove `libSwell-user.colortheme` and restart REAPER.
+- **No FL Config Interference**: `paRt`, ReaPack, and `libSwell-user.colortheme` leave `reaper-mouse.ini`, FL `KEY` bindings (`Y` remains unbound), `reaper.ini` fade-handle/loop/Wayland settings, `Scripts/__startup.lua`, and `Scripts/Cockos/` intact.
 - **No `js_ReaScriptAPI` Caveat**: `js_ReaScriptAPI` is intentionally not installed. Inside `paRt - Theme Adjuster.lua`, use the built-in config slots `1`–`8` and `paRt - Load Bank 1..8.lua` actions rather than the external `.partmap` Save/Load file-browser buttons (`JS_Dialog_BrowseFor*`).
 
 ## Rollback
+
+Revert only the Linux `libSwell` dark chrome override (and restart REAPER):
+
+```bash
+rm -f /home/choomaque/.config/REAPER/libSwell-user.colortheme
+```
 
 Disable only the Arrange C++ extension:
 
