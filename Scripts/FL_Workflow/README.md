@@ -77,12 +77,33 @@ Note: `Y` is intentionally left unbound (no playback/scrub override).
   - `Alt+E`: Item: Open item inline editors (displaced from `E`)
   - `Ctrl+Shift+B`: View: Show project bay window (displaced from `Ctrl+B`)
 
+## ReaPack & paRt Theme Coexistence
+
+- **ReaPack (`v1.2.6`)**: Installed at `UserPlugins/reaper_reapack-x86_64.so` (alongside `reaper_fl_playlist.so`), storing config in `reapack.ini` and database/cache under `ReaPack/` (all gitignored).
+- **Fleeesch `paRt` (`1.3.2`)**: Registered from `https://github.com/Fleeesch/ReaPack-Fleeesch/raw/master/index.xml`, installing:
+  - `ColorThemes/paRt - Dark.ReaperThemeZip` (active), `paRt - Dimmed.ReaperThemeZip`, `paRt - Light.ReaperThemeZip`
+  - `Scripts/Fleeesch/themes/paRt/` (`paRt - Theme Adjuster.lua`, `paRt - Restart Theme Adjuster.lua`, `paRt - Load Bank 1..8.lua`)
+  - `Data/paRt/splash/paRt_splash.png`, `paRt_splash_x2.png`
+- **No FL Config Interference**: `paRt` and ReaPack leave `reaper-mouse.ini`, FL `KEY` bindings (`Y` remains unbound), `reaper.ini` fade-handle/loop/Wayland settings, `Scripts/__startup.lua`, and `Scripts/Cockos/` intact.
+- **No `js_ReaScriptAPI` Caveat**: `js_ReaScriptAPI` is intentionally not installed. Inside `paRt - Theme Adjuster.lua`, use the built-in config slots `1`–`8` and `paRt - Load Bank 1..8.lua` actions rather than the external `.partmap` Save/Load file-browser buttons (`JS_Dialog_BrowseFor*`).
+
 ## Rollback
 
 Disable only the Arrange C++ extension:
 
 ```bash
 rm -f /home/choomaque/.config/REAPER/UserPlugins/reaper_fl_playlist.so
+```
+
+Or remove ReaPack and `paRt` while keeping the FL Studio workflow (`Backups/pre-reapack/`):
+
+```bash
+cp -p /home/choomaque/.config/REAPER/Backups/pre-reapack/reaper.ini /home/choomaque/.config/REAPER/reaper.ini
+cp -p /home/choomaque/.config/REAPER/Backups/pre-reapack/reaper-mouse.ini /home/choomaque/.config/REAPER/reaper-mouse.ini
+cp -p /home/choomaque/.config/REAPER/Backups/pre-reapack/reaper-kb.ini /home/choomaque/.config/REAPER/reaper-kb.ini
+rm -f /home/choomaque/.config/REAPER/UserPlugins/reaper_reapack-x86_64.so /home/choomaque/.config/REAPER/reapack.ini
+rm -rf /home/choomaque/.config/REAPER/ReaPack /home/choomaque/.config/REAPER/Scripts/Fleeesch /home/choomaque/.config/REAPER/Data/paRt
+rm -f /home/choomaque/.config/REAPER/ColorThemes/paRt*.ReaperThemeZip
 ```
 
 Or restore the untouched baseline from `Backups/baseline-fresh/`:
