@@ -33,7 +33,11 @@ reapack.ini
 ReaPack/
 ColorThemes/paRt*.ReaperThemeZip
 Data/paRt/
+Data/Grooves/
+Effects/Reaticulate/
 Scripts/Fleeesch/
+Scripts/ReaTeam Extensions/
+Scripts/Reaticulate/
 
 # --- Optional: Large stock REAPER assets (~88 MB combined) ---
 # Uncomment these if you only want to track your custom scripts/configs:
