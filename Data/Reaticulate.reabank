@@ -1,0 +1,142 @@
+// Reabank file for Reaticulate - https://reaticulate.com/
+//
+// This file is a specially formatted Reabank file that is notated for use by Reaticulate.
+// Specification can be found here:
+//
+//      https://reaticulate.com/reabank.html
+//
+// You can also import user-contributed bank files for additional libraries not included
+// in the factory set:
+//
+//      https://reaticulate.com/banks
+//
+
+
+//----------------------------------------------------------------------------
+//! g="Sforzando" n="MetalGTX"
+//! chase=1,11,20-32,46,48,52,53,64-69,112
+//! id=2b851531-6a98-40db-b751-9467780ce14d
+Bank 1 1 MetalGTX
+
+//! c=long i=bow-down o=note:17
+1 Sus Down
+//! c=long i=bow-up o=note:18
+2 Sus Up
+//! c=long i=note-whole o=note:19
+3 Sus Alt
+//! c=legato i=legato o=note:26
+4 Hammer On
+//! c=legato i=legato-fast o=note:29
+5 Hammer Pull
+//! c=legato i=legato-slow o=note:25
+6 Pull Off
+//! c=legato-light i=scoop o=note:24
+7 Slide Up
+//! c=legato-light i=fall o=note:23
+8 Slide Down
+//! c=legato-light i=legato-gliss o=note:27
+9 Slide In
+//! c=legato-light i=rip o=note:28
+10 Slide Out
+//! c=legato-dark i=legato-portamento o=note:96
+11 Portamento
+//! c=short i=bow-down o=note:20
+12 Mute Down
+//! c=short i=bow-up o=note:21
+13 Mute Up
+//! c=short i=staccato-stopped o=note:22
+14 Mute Alt
+// Note 103 (G7, unused) clears Trill_* whose sw_lokey=f0 (17) ignores keyswitches < 17
+//! c=short-dark i=stopped o=note:103/note:14
+15 Mute Fret Down
+//! c=short-dark i=stopped o=note:103/note:15
+16 Mute Fret Up
+//! c=short-dark i=alt-x o=note:103/note:16
+17 Mute Fret Alt
+//! c=short-light i=spiccato-brushed o=note:103/note:11
+18 Brush Down
+//! c=short-light i=spiccato-brushed o=note:103/note:12
+19 Brush Up
+//! c=short-light i=spiccato-brushed o=note:103/note:13
+20 Brush Alt
+//! c=textured i=bend-up o=note:91
+21 Bending HT
+//! c=textured i=bend-up o=note:92
+22 Bending WT
+//! c=textured i=bend-up o=note:93
+23 Bending 1HT
+//! c=textured i=bend-up o=note:94
+24 Unison Bend Auto
+//! c=textured i=bend-up o=note:95
+25 Unison Bend Manual
+//! c=long-dark i=trill-min2 o=note:99
+26 Trill HT
+//! c=long-dark i=trill-maj2 o=note:100
+27 Trill WT
+//! c=long-dark i=trill-min3 o=note:101
+28 Trill min3
+//! c=long-dark i=trill-maj3 o=note:102
+29 Trill maj3
+//! c=long-light i=harmonics-natural o=note:103/note:9
+30 Nat Harmonics
+//! c=long-light i=harmonics o=note:103/note:10
+31 Pick Harmonics
+
+
+//----------------------------------------------------------------------------
+//! g="Sforzando" n="StandardGuitar"
+//! chase=1,11,20-32,46,48,52,53,64-69,111,112
+//! id=ec865ce3-0243-440b-9b16-eb8886f79af3
+Bank 1 2 StandardGuitar
+
+//! c=long i=bow-down o=note:24
+1 Sus Down
+//! c=long i=bow-up o=note:25
+2 Sus Up
+//! c=long i=note-whole o=note:26
+3 Sus Alt
+//! c=legato i=legato-fast o=note:30
+4 Hammer Pull
+//! c=legato-light i=fall o=note:31
+5 Slide Down
+//! c=legato-light i=scoop o=note:32
+6 Slide Up
+//! c=legato-light i=legato-gliss o=note:33
+7 Slide In
+//! c=legato-light i=rip o=note:34
+8 Slide Out
+//! c=legato-dark i=legato-portamento o=note:96
+9 Portamento
+//! c=short i=bow-down o=note:27
+10 Mute Down
+//! c=short i=bow-up o=note:28
+11 Mute Up
+//! c=short i=staccato-stopped o=note:29
+12 Mute Alt
+//! c=short-dark i=stopped o=note:23
+13 Mute Fret
+//! c=short-light i=spiccato-brushed o=note:22
+14 Brush
+//! c=textured i=bend-up o=note:91
+15 Bending HT
+//! c=textured i=bend-up o=note:92
+16 Bending WT
+//! c=textured i=bend-up o=note:93
+17 Bending 1HT
+//! c=textured i=bend-up o=note:94
+18 Unison Bend Auto
+//! c=textured i=bend-up o=note:95
+19 Unison Bend Manual
+// Note 10 (A#-1, unused) clears Unison_Bend_*/Release6_* groups whose sw_hikey=d7 (98) < 99..102
+//! c=long-dark i=trill-min2 o=note:10/note:99
+20 Trill HT
+//! c=long-dark i=trill-maj2 o=note:10/note:100
+21 Trill WT
+//! c=long-dark i=trill-min3 o=note:10/note:101
+22 Trill min3
+//! c=long-dark i=trill-maj3 o=note:10/note:102
+23 Trill maj3
+//! c=long-light i=harmonics-natural o=note:20
+24 Harm Nat
+//! c=long-light i=harmonics o=note:21
+25 Harm Pick

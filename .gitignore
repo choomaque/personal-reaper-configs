@@ -18,6 +18,7 @@ reaper-fxtags.ini
 
 # --- Backups & temporary project files ---
 Backups/
+Scripts/mcp_bridge_data/
 *.rpp-bak
 *.ini-bak
 *.reapeaks
